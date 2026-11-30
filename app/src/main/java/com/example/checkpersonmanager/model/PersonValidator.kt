@@ -8,12 +8,12 @@ object PersonValidator {
 
     fun validate(person: Person): String? {
 
-        if (person.firstName.isBlank()) {
-            return "Podaj imię"
+        if (!isValidName(person.firstName)) {
+            return "Podaj poprawne imię"
         }
 
-        if (person.lastName.isBlank()) {
-            return "Podaj nazwisko"
+        if (!isValidName(person.lastName)) {
+            return "Podaj poprawne nazwisko"
         }
 
         if (!isValidDate(person.birthDate)) {
@@ -32,36 +32,86 @@ object PersonValidator {
             return "Podaj adres"
         }
 
+        if (person.address.length > 250) {
+            return "Adres jest za długi"
+        }
+
         return null // brak błędów
     }
 
+    fun isValidName(name: String): Boolean {
+        return name.length in 1..80 &&
+                name.matches(
+                    Regex("\\p{L}[\\p{L}\\p{M}]*(?:[ '’\\-]\\p{L}[\\p{L}\\p{M}]*)*")
+                )
+    }
+
     fun isValidDate(date: String): Boolean {
-        if (!date.matches(Regex("[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}"))) {
+
+        if (!date.matches(
+                Regex("[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}")
+            )
+        ) {
             return false
         }
 
         return try {
-            val format = SimpleDateFormat("dd.MM.yyyy", Locale.ROOT)
+            val format = SimpleDateFormat(
+                "dd.MM.yyyy",
+                Locale.ROOT
+            )
+
             format.isLenient = false
 
             val parsedDate = format.parse(date)
 
             parsedDate != null && !parsedDate.after(Date())
+
         } catch (e: Exception) {
             false
         }
     }
 
     fun isValidPhone(phone: String): Boolean {
+
+        if (phone.length > 32) {
+            return false
+        }
+
         val digits = phone.count { it in '0'..'9' }
 
-        return phone.matches(Regex("\\+?[0-9 ()-]+")) &&
-                digits in 7..15
+        return digits in 7..15 &&
+                phone.matches(
+                    Regex("\\+?[0-9]+(?:[ -][0-9]+)*")
+                )
     }
 
     fun isValidEmail(email: String): Boolean {
-        return email.matches(
-            Regex("^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9\\-]+(\\.[A-Za-z0-9\\-]+)+$")
-        )
+
+        if (email.length > 254) {
+            return false
+        }
+
+        val parts = email.split("@")
+
+        if (parts.size != 2) {
+            return false
+        }
+
+        val local = parts[0]
+        val domain = parts[1]
+
+        if (local.length !in 1..64) {
+            return false
+        }
+
+        val localRegex =
+            Regex("[A-Za-z0-9_%+\\-]+(?:\\.[A-Za-z0-9_%+\\-]+)*")
+
+        val domainRegex =
+            Regex("(?:[A-Za-z0-9](?:[A-Za-z0-9\\-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z]{2,63}")
+
+        return local.matches(localRegex) &&
+                domain.matches(domainRegex)
     }
 }

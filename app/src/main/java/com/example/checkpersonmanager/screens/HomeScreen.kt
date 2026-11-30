@@ -13,8 +13,10 @@ import androidx.compose.ui.unit.sp
 fun HomeScreen(
     onAddClick: () -> Unit,
     onListClick: () -> Unit,
+    onEditClick: () -> Unit,
     onDeleteClick: () -> Unit
 ) {
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -22,6 +24,7 @@ fun HomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+
         Text(
             text = "CheckPersonManager",
             fontSize = 26.sp,
@@ -30,7 +33,7 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Text(text = "Zarządzanie danymi osobowymi")
+        Text("Zarządzanie danymi osobowymi")
 
         Spacer(modifier = Modifier.height(32.dp))
 
@@ -48,6 +51,15 @@ fun HomeScreen(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Wyświetl listę danych")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Button(
+            onClick = onEditClick,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Edytuj osobę")
         }
 
         Spacer(modifier = Modifier.height(12.dp))

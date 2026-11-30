@@ -11,29 +11,69 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.checkpersonmanager.model.Person
-import com.example.checkpersonmanager.model.PersonValidator
 
 @Composable
 fun AddPersonScreen(
-    onSave: (Person) -> Boolean
+    person: Person? = null,
+    onDirtyChange: (Boolean) -> Unit,
+    onSave: (Person) -> String?
 ) {
-    var firstName by rememberSaveable { mutableStateOf("") }
-    var lastName by rememberSaveable { mutableStateOf("") }
-    var birthDate by rememberSaveable { mutableStateOf("") }
-    var phone by rememberSaveable { mutableStateOf("") }
-    var email by rememberSaveable { mutableStateOf("") }
-    var address by rememberSaveable { mutableStateOf("") }
-    var error by rememberSaveable { mutableStateOf<String?>(null) }
+
+    var firstName by rememberSaveable(person?.id) {
+        mutableStateOf(person?.firstName ?: "")
+    }
+
+    var lastName by rememberSaveable(person?.id) {
+        mutableStateOf(person?.lastName ?: "")
+    }
+
+    var birthDate by rememberSaveable(person?.id) {
+        mutableStateOf(person?.birthDate ?: "")
+    }
+
+    var phone by rememberSaveable(person?.id) {
+        mutableStateOf(person?.phone ?: "")
+    }
+
+    var email by rememberSaveable(person?.id) {
+        mutableStateOf(person?.email ?: "")
+    }
+
+    var address by rememberSaveable(person?.id) {
+        mutableStateOf(person?.address ?: "")
+    }
+
+    var error by rememberSaveable {
+        mutableStateOf<String?>(null)
+    }
+
+    val hasChanges =
+        firstName != (person?.firstName ?: "") ||
+                lastName != (person?.lastName ?: "") ||
+                birthDate != (person?.birthDate ?: "") ||
+                phone != (person?.phone ?: "") ||
+                email != (person?.email ?: "") ||
+                address != (person?.address ?: "")
+
+    SideEffect {
+        onDirtyChange(hasChanges)
+    }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+
         Text(
-            text = "Wprowadź dane osoby",
+            text = if (person == null) {
+                "Wprowadź dane osoby"
+            } else {
+                "Edytuj dane osoby"
+            },
             style = MaterialTheme.typography.headlineSmall
         )
 
@@ -100,7 +140,9 @@ fun AddPersonScreen(
 
         Button(
             onClick = {
-                val person = Person(
+
+                val updatedPerson = Person(
+                    id = person?.id ?: 0,
                     firstName = firstName.trim(),
                     lastName = lastName.trim(),
                     birthDate = birthDate.trim(),
@@ -109,17 +151,17 @@ fun AddPersonScreen(
                     address = address.trim()
                 )
 
-                error = PersonValidator.validate(person) // sprawdzanie danych
-
-                if (error == null) {
-                    if (!onSave(person)) {
-                        error = "Nie udało się zapisać danych"
-                    }
-                }
+                error = onSave(updatedPerson)
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Zapisz")
+            Text(
+                if (person == null) {
+                    "Zapisz"
+                } else {
+                    "Zapisz zmiany"
+                }
+            )
         }
     }
 }

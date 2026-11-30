@@ -35,6 +35,7 @@ class DatabaseHelper(context: Context) :
     }
 
     fun addPerson(person: Person): Long {
+
         val db = writableDatabase
 
         val values = ContentValues().apply {
@@ -46,10 +47,11 @@ class DatabaseHelper(context: Context) :
             put("address", person.address)
         }
 
-        return db.insert("persons", null, values) // dodawanie osoby
+        return db.insert("persons", null, values)
     }
 
     fun getAllPersons(): List<Person> {
+
         val persons = mutableListOf<Person>()
         val db = readableDatabase
 
@@ -59,24 +61,61 @@ class DatabaseHelper(context: Context) :
 
         cursor.use {
             while (it.moveToNext()) {
+
                 val person = Person(
-                    id = it.getInt(it.getColumnIndexOrThrow("id")),
-                    firstName = it.getString(it.getColumnIndexOrThrow("firstName")),
-                    lastName = it.getString(it.getColumnIndexOrThrow("lastName")),
-                    birthDate = it.getString(it.getColumnIndexOrThrow("birthDate")),
-                    phone = it.getString(it.getColumnIndexOrThrow("phone")),
-                    email = it.getString(it.getColumnIndexOrThrow("email")),
-                    address = it.getString(it.getColumnIndexOrThrow("address"))
+                    id = it.getInt(
+                        it.getColumnIndexOrThrow("id")
+                    ),
+                    firstName = it.getString(
+                        it.getColumnIndexOrThrow("firstName")
+                    ),
+                    lastName = it.getString(
+                        it.getColumnIndexOrThrow("lastName")
+                    ),
+                    birthDate = it.getString(
+                        it.getColumnIndexOrThrow("birthDate")
+                    ),
+                    phone = it.getString(
+                        it.getColumnIndexOrThrow("phone")
+                    ),
+                    email = it.getString(
+                        it.getColumnIndexOrThrow("email")
+                    ),
+                    address = it.getString(
+                        it.getColumnIndexOrThrow("address")
+                    )
                 )
 
                 persons.add(person)
             }
         }
 
-        return persons // zwracanie listy osób
+        return persons
+    }
+
+    fun updatePerson(person: Person): Int {
+
+        val db = writableDatabase
+
+        val values = ContentValues().apply {
+            put("firstName", person.firstName)
+            put("lastName", person.lastName)
+            put("birthDate", person.birthDate)
+            put("phone", person.phone)
+            put("email", person.email)
+            put("address", person.address)
+        }
+
+        return db.update(
+            "persons",
+            values,
+            "id = ?",
+            arrayOf(person.id.toString())
+        ) // aktualizacja danych osoby
     }
 
     fun deletePerson(id: Int): Int {
+
         val db = writableDatabase
 
         return db.delete(
